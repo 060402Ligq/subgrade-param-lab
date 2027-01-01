@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="zh-CN" data-page-node-id="mk0CpyiRt03iaaAoW3ADhp">
+<head data-page-node-id="pof7uyyCX58gaax3YMovLi">
+<meta charset="utf-8" data-page-node-id="FciM6v6aGT2JMkPo7YrJQj">
+<meta name="viewport" content="width=device-width, initial-scale=1" data-page-node-id="IiuaV0mC4kmmF2pzojR2Ku">
 <title>路基验算参数库</title>
 <style>
   :root {
@@ -85,7 +85,45 @@
   .toast.bad { background: #9b1c12; }
   footer.foot { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.9; }
   footer.foot code { background: #eef2f5; padding: 1px 5px; border-radius: 4px; color: #3d4c59; }
+  /* 验算卡片 */
+  .calc-wrap { display: grid; grid-template-columns: 360px minmax(0, 1fr); }
+  .calc-in { border-right: 1px solid var(--line); padding: 14px; }
+  .calc-out { padding: 14px 18px; min-height: 420px; }
+  .calc-in h3, .calc-out h3 { margin: 0 0 4px; font-size: 14px; }
+  .calc-sub { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .calc-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .calc-grp { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; padding: 8px 10px 10px; }
+  .calc-grp legend { font-size: 12px; color: #526270; padding: 0 4px; }
+  .calc-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+  .calc-row label { flex: 1 1 auto; font-size: 12px; color: #3d4c59; }
+  .calc-row input { flex: 0 0 92px; width: 92px; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font: inherit; font-size: 12px; text-align: right; background: #fbfcfd; color: var(--ink); }
+  .calc-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,111,106,.12); background: #fff; }
+  .calc-row .unit { flex: 0 0 34px; font-size: 11px; color: var(--muted); }
+  .check-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .check-list li { border-radius: 999px; padding: 3px 10px; font-size: 12px; border: 1px solid transparent; }
+  .check-list li.ok { background: #e8f5ec; color: #0e6b34; border-color: #bfe0c9; }
+  .check-list li.bad { background: #fdeeed; color: #a3241a; border-color: #f0c2bd; }
+  .verdict { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  .verdict.ok { color: #0e6b34; }
+  .verdict.bad { color: #a3241a; }
+  .calc-sec { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .calc-sec h4 { margin: 0; padding: 7px 10px; font-size: 13px; background: #f8fafb; border-bottom: 1px solid var(--line); }
+  .calc-sec .ref { font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 6px; }
+  .calc-sec table { min-width: 0; width: 100%; }
+  .calc-sec td { padding: 5px 10px; font-size: 12px; border-bottom: 1px solid #f0f3f6; white-space: normal; }
+  .calc-sec tr:last-child td { border-bottom: none; }
+  .calc-sec td.k { color: #3d4c59; width: 52%; }
+  .calc-sec td.v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; white-space: nowrap; }
+  .calc-sec td.v.bad { color: #a3241a; }
+  .calc-sec td.v.ok { color: #0e6b34; }
+  .calc-formula { margin: 0; padding: 6px 10px; font-size: 11px; color: #526270; background: #fbfcfd; border-top: 1px dashed var(--line); word-break: break-all; line-height: 1.7; }
+  .calc-foot { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+  .calc-out-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .calc-empty { color: var(--muted); font-size: 13px; padding: 30px 0; text-align: center; }
   @media (max-width: 640px) {
+    .calc-wrap { grid-template-columns: 1fr; }
+    .calc-in { border-right: none; border-bottom: 1px solid var(--line); }
+  }
     .app { padding: 14px 12px 48px; }
     .stats { grid-template-columns: 1fr; }
     .drawer { width: 100%; }
@@ -93,97 +131,119 @@
   }
 </style>
 </head>
-<body>
-<div class="app">
-  <header class="top">
-    <div class="brand">
-      <h1>路基验算参数库</h1>
-      <p>参数 → 工况 → 计算记录 → 规范条文，四张表一条链，参数可溯源、结果可复算。</p>
+<body data-page-node-id="X0k6jkBfmvyQfHHFFWnT79">
+<div class="app" data-page-node-id="8nWGXRYvXlW9Z9vszRx3MA">
+  <header class="top" data-page-node-id="iBfMFfvutfA4CVjFQCgwks">
+    <div class="brand" data-page-node-id="r49VkrPEv613GsLxkn9ywM">
+      <h1 data-page-node-id="B9dCWoXZF3ulYQYBDf97HL">路基验算参数库</h1>
+      <p data-page-node-id="i65HNyenGaWHHyWjXi0Kwq">参数 → 工况 → 计算记录 → 规范条文，四张表一条链，参数可溯源、结果可复算。</p>
     </div>
-    <div class="tools">
-      <button type="button" class="pill" id="btnEdit">编辑模式：关</button>
-      <button type="button" class="pill" id="btnExport" title="导出完整数据文件">导出 data.json</button>
-      <label class="pill" id="lblImport">导入…<input type="file" id="fileImport" accept="application/json,.json"></label>
-      <button type="button" class="pill danger" id="btnDiscard">放弃本地修改</button>
+    <div class="tools" data-page-node-id="FmLJ1SnRt9BUiEtNOgW9Jt">
+      <button type="button" class="pill" id="btnEdit" data-page-node-id="qBUM1A6Kv9wU7g8Y9luokQ">编辑模式：关</button>
+      <button type="button" class="pill" id="btnExport" title="导出完整数据文件" data-page-node-id="nTiyKpCJ6TI2sRWvAIOiGY">导出 data.json</button>
+      <label class="pill" id="lblImport" data-page-node-id="imUgzEWKL2KsmpDfCjNFoQ">导入…<input type="file" id="fileImport" accept="application/json,.json" data-page-node-id="cfncrWjSiLGhN7jar1BMpm"></label>
+      <button type="button" class="pill danger" id="btnDiscard" data-page-node-id="7wCQY8MpTG7kPRCLjXqUWo">放弃本地修改</button>
     </div>
   </header>
 
-  <div class="badge" style="margin-bottom:12px">示例工程：编号 12 · 路基路面工程设计课程设计（静态数据版）</div>
+  <div class="badge" style="margin-bottom:12px" data-page-node-id="5u4AQbkWtg8E5WWWKr350F">示例工程：编号 12 · 路基路面工程设计课程设计（静态数据版）</div>
 
-  <div class="banner" id="banner"></div>
+  <div class="banner" id="banner" data-page-node-id="qgINUd8kdCGNV098BpG7w5"></div>
 
-  <section class="stats" aria-label="数据概览">
-    <div class="stat"><div class="k">项目</div><div class="v"><span id="stat-projects">—</span><small>个</small></div></div>
-    <div class="stat"><div class="k">工况参数</div><div class="v"><span id="stat-params">—</span><small>组</small></div></div>
-    <div class="stat"><div class="k">计算记录</div><div class="v"><span id="stat-calc">—</span><small>条</small></div></div>
-    <div class="stat"><div class="k">规范条文</div><div class="v"><span id="stat-clauses">—</span><small>条</small></div></div>
+  <section class="stats" aria-label="数据概览" data-page-node-id="CzjRmzoZVLZYXAtsWoGIXE">
+    <div class="stat" data-page-node-id="jQAIwBkLcpF5TGFVh67ufs"><div class="k" data-page-node-id="36pjPuKdk8woqUHwIb4z1q">项目</div><div class="v" data-page-node-id="VcmiY3EDSkgnu5Ho9l9rw1"><span id="stat-projects" data-page-node-id="rkWcIPEfrfDUaGwnyjFvau">—</span><small data-page-node-id="FVoEFPUAx5KEKbvvHYkXKK">个</small></div></div>
+    <div class="stat" data-page-node-id="6SfpFFaTKe2AQ4V2mtyinp"><div class="k" data-page-node-id="FPW8gQOWNi4xQX7S0GeOhc">工况参数</div><div class="v" data-page-node-id="OFsG8DfCLTVlqZCPhvjHcO"><span id="stat-params" data-page-node-id="nEUtfRzVJovqhocUZedJ9E">—</span><small data-page-node-id="EzyJOqoGA5OFbVXq6V1Xbg">组</small></div></div>
+    <div class="stat" data-page-node-id="kasT3VBkjp7wyN2Zbcuvou"><div class="k" data-page-node-id="D97fF9at7iHFtH5H72yBDA">计算记录</div><div class="v" data-page-node-id="jlZIaqFQOiaELy4csJlfBo"><span id="stat-calc" data-page-node-id="EhizisjBqAN7KcfWpIhdkq">—</span><small data-page-node-id="APojmWvZNhIjDhFLSHPYSH">条</small></div></div>
+    <div class="stat" data-page-node-id="1rmSZ5QpaSQrYaULYU7LH9"><div class="k" data-page-node-id="2VcPsq8m06jDrk56877Cd2">规范条文</div><div class="v" data-page-node-id="odjOCN8tknG3FqODHSXR0V"><span id="stat-clauses" data-page-node-id="KqTKmruervdxBI04SmbEyQ">—</span><small data-page-node-id="3V04snx5BNL1hjLdykEevi">条</small></div></div>
   </section>
 
-  <nav class="tabs" id="tabs" aria-label="数据表切换">
-    <button type="button" class="tab active" data-tab="projects">项目</button>
-    <button type="button" class="tab" data-tab="params">工况参数</button>
-    <button type="button" class="tab" data-tab="calc">计算记录</button>
-    <button type="button" class="tab" data-tab="clauses">规范条文</button>
+  <nav class="tabs" id="tabs" aria-label="数据表切换" data-page-node-id="AhRzzDOGKDxDKNRi3jjafl">
+    <button type="button" class="tab active" data-tab="projects" data-page-node-id="f2a5rqmE9MeOVcrBDzQoVi">项目</button>
+    <button type="button" class="tab" data-tab="params" data-page-node-id="1CIND1PEyslptHC3AyNKF1">工况参数</button>
+    <button type="button" class="tab" data-tab="calc" data-page-node-id="9neDHHFPLlog7yOtAzFOst">计算记录</button>
+    <button type="button" class="tab" data-tab="clauses" data-page-node-id="6OmUJF9LPfryHWdRWXjSm9">规范条文</button>
+    <button type="button" class="tab" data-tab="check" data-page-node-id="jdGVyxTMpuoMTlTg6tVbpA">验算卡片</button>
   </nav>
 
-  <section class="panel active" data-panel="projects">
-    <div class="toolbar">
-      <input class="search" id="search-projects" type="search" placeholder="搜索项目名称、交通等级…" aria-label="搜索项目">
-      <span class="hint">一行一个工点，后面三张表都挂到项目名下</span>
-      <button type="button" class="btn primary edit-only" id="add-projects">+ 新增项目</button>
+  <section class="panel active" data-panel="projects" data-page-node-id="6beCbJ6NLAy2ZXq6fPWZSj">
+    <div class="toolbar" data-page-node-id="8suLX0D4zFBLpvDgF61qyr">
+      <input class="search" id="search-projects" type="search" placeholder="搜索项目名称、交通等级…" aria-label="搜索项目" data-page-node-id="hGzzSOMEpwJbLkgntF2Q1G">
+      <span class="hint" data-page-node-id="WdkVEIaGMG8zjx60EA5pC1">一行一个工点，后面三张表都挂到项目名下</span>
+      <button type="button" class="btn primary edit-only" id="add-projects" data-page-node-id="rz5WYOIsDfvuWNSstFS5Ds">+ 新增项目</button>
     </div>
-    <div class="table-wrap"><table><thead id="head-projects"></thead><tbody id="tbody-projects"></tbody></table></div>
+    <div class="table-wrap" data-page-node-id="LBRHDGqkwGD4HPULEvgV1z"><table data-page-node-id="wTA4sG21GHVqVRuvxDeDFw"><thead id="head-projects" data-page-node-id="lqCitbWXpD84HYOgMuyxiG"></thead><tbody id="tbody-projects" data-page-node-id="OGfnP3KXkLI4DpMs7Jzbni"></tbody></table></div>
   </section>
 
-  <section class="panel" data-panel="params">
-    <div class="toolbar">
-      <input class="search" id="search-params" type="search" placeholder="搜索工况名称、墙型、所属项目…" aria-label="搜索工况参数">
-      <span class="hint">几何、物理力学、荷载参数集中一行，计算记录引用它作为输入快照来源</span>
-      <button type="button" class="btn primary edit-only" id="add-params">+ 新增工况</button>
+  <section class="panel" data-panel="params" data-page-node-id="keicBRL3aWjBW7bj0KJ0l9">
+    <div class="toolbar" data-page-node-id="0zK1ssQ2Xpi3W0B1N7Jgma">
+      <input class="search" id="search-params" type="search" placeholder="搜索工况名称、墙型、所属项目…" aria-label="搜索工况参数" data-page-node-id="tqEHAXdnvDwgUyRU2PFtut">
+      <span class="hint" data-page-node-id="aNNhdql0hhcsvcVIqCYa4j">几何、物理力学、荷载参数集中一行，计算记录引用它作为输入快照来源</span>
+      <button type="button" class="btn primary edit-only" id="add-params" data-page-node-id="2EJzcDxJQkxfOabfCBCGV3">+ 新增工况</button>
     </div>
-    <div class="table-wrap"><table><thead id="head-params"></thead><tbody id="tbody-params"></tbody></table></div>
+    <div class="table-wrap" data-page-node-id="QdLS3ogvqAHeBLlKt2csTq"><table data-page-node-id="Erw2jkhPhjKxtDTWdT5z5n"><thead id="head-params" data-page-node-id="CIcLoSMdUfVGaBK5fVc01b"></thead><tbody id="tbody-params" data-page-node-id="xrbs6iv5j5Cv8bDhGfOZPY"></tbody></table></div>
   </section>
 
-  <section class="panel" data-panel="calc">
-    <div class="toolbar">
-      <input class="search" id="search-calc" type="search" placeholder="搜索记录名称、工况、结论…" aria-label="搜索计算记录">
-      <span class="hint">每条计算记录保存输入快照与过程量，改参数不会覆盖历史结论</span>
-      <button type="button" class="btn primary edit-only" id="add-calc">+ 新增计算记录</button>
+  <section class="panel" data-panel="calc" data-page-node-id="XmWpcRlSglJmOJKo8S2DgC">
+    <div class="toolbar" data-page-node-id="fkiVqmC6dWgpjm39e9TNU4">
+      <input class="search" id="search-calc" type="search" placeholder="搜索记录名称、工况、结论…" aria-label="搜索计算记录" data-page-node-id="FL5WI17FbfUoJ1TMdgZgrp">
+      <span class="hint" data-page-node-id="jHANHYGsQ7e5GTE5DBBUFP">每条计算记录保存输入快照与过程量，改参数不会覆盖历史结论</span>
+      <button type="button" class="btn primary edit-only" id="add-calc" data-page-node-id="P2C3gRhU26D8f7NAlj0KFy">+ 新增计算记录</button>
     </div>
-    <div class="table-wrap"><table><thead id="head-calc"></thead><tbody id="tbody-calc"></tbody></table></div>
+    <div class="table-wrap" data-page-node-id="GZOa94FyfqtbBK39vGFgpv"><table data-page-node-id="fcXWPC8MmkHTO5l9z6aAzN"><thead id="head-calc" data-page-node-id="fpA4t7pr0nbk2o1As0FWgi"></thead><tbody id="tbody-calc" data-page-node-id="N3W9P7HvKIGumtVo4SYTop"></tbody></table></div>
   </section>
 
-  <section class="panel" data-panel="clauses">
-    <div class="toolbar">
-      <input class="search" id="search-clauses" type="search" placeholder="搜索条文号、适用内容、要点…" aria-label="搜索规范条文">
-      <span class="hint">只记用到的条文：出处、用途、本工程取值口径</span>
-      <button type="button" class="btn primary edit-only" id="add-clauses">+ 新增条文</button>
+  <section class="panel" data-panel="clauses" data-page-node-id="S7xQhHBVW9MVnbXjscDsYS">
+    <div class="toolbar" data-page-node-id="4jtqo0pjmJ4FWcWO1QNzKe">
+      <input class="search" id="search-clauses" type="search" placeholder="搜索条文号、适用内容、要点…" aria-label="搜索规范条文" data-page-node-id="odVEQ6FoCNsMqKA8xRwNHD">
+      <span class="hint" data-page-node-id="hNdIIfb5bzjKnHBUzTfStr">只记用到的条文：出处、用途、本工程取值口径</span>
+      <button type="button" class="btn primary edit-only" id="add-clauses" data-page-node-id="s45F8BX6Ne5iQADmbH2Wet">+ 新增条文</button>
     </div>
-    <div class="table-wrap"><table><thead id="head-clauses"></thead><tbody id="tbody-clauses"></tbody></table></div>
+    <div class="table-wrap" data-page-node-id="TwZw0hhp1dz3YqdIWQQFii"><table data-page-node-id="yMfsvRgosDwTHva8FJjQTO"><thead id="head-clauses" data-page-node-id="4cSYu9NKsGwHPsrgEeOPye"></thead><tbody id="tbody-clauses" data-page-node-id="0vEFgtR6BQDGnkNTbsAr7E"></tbody></table></div>
   </section>
 
-  <footer class="foot">
-    口径说明：h₀ 按《公路路基设计手册（第二版）》p588 式(3-2-20) 逐轮判别；抗倾覆按 p593 图 3-4 / 式(3-3-7)，Ey 乘水平力臂、Ex 乘竖直力臂，不得对调。<br>
-    数据更新：打开「编辑模式」改完 → 「导出 data.json」→ 用导出的文件覆盖仓库里的 <code>data.json</code> 并提交 → 刷新线上页面（约 1 分钟生效）。编辑只写入当前浏览器的本地缓存，不会自动上传。
+  <footer class="foot" data-page-node-id="xAahs8sxxHhACmQ0fjAdwC">
+    口径说明：h₀ 按《公路路基设计手册（第二版）》p588 式(3-2-20) 逐轮判别；抗倾覆按 p593 图 3-4 / 式(3-3-7)，Ey 乘水平力臂、Ex 乘竖直力臂，不得对调。<br data-page-node-id="PHEqUjahExnnu7Jx5sxpc4">
+    数据更新：打开「编辑模式」改完 → 「导出 data.json」→ 用导出的文件覆盖仓库里的 <code data-page-node-id="5e4kjO9zdIq2YPkWrlQXVj">data.json</code> 并提交 → 刷新线上页面（约 1 分钟生效）。编辑只写入当前浏览器的本地缓存，不会自动上传。
   </footer>
 </div>
 
-<div class="mask" id="mask"></div>
-<aside class="drawer" id="drawer" aria-hidden="true">
-  <div class="drawer-head">
-    <h3 id="drawerTitle">新增记录</h3>
-    <button type="button" class="icon-btn" id="drawerClose" aria-label="关闭">×</button>
+  <section class="panel" data-panel="check" data-page-node-id="vUuy7MsdkR64lhxJH41UDo">
+    <div class="calc-wrap" data-page-node-id="Gt9uAjEHxzu2GaLZHqzrsl">
+      <div class="calc-in" data-page-node-id="0xK8sTys9tiwL4CZePxydL">
+        <h3 data-page-node-id="RXOq5yTpGoWKlq3MREJx0D">参数输入</h3>
+        <p class="calc-sub" data-page-node-id="vPNc8dhLlOGs8Ua2rbOUlL">默认值 = 编号 12 任务书（附表 1 第一组）+ 图 1-1 / 1-2 尺寸。改任意参数后重算，右侧按公式逐条给出中间量与判定。</p>
+        <div class="calc-btns" data-page-node-id="80zx8XIiCMERvfN8HQWEMR">
+          <button type="button" class="btn primary" id="btnCalcRun" data-page-node-id="leGOtcNnhoH3EHVAtrqwgc">开始验算</button>
+          <button type="button" class="btn" id="btnCalcReset" data-page-node-id="2EVGBjEcp8EYD1Rb2DFQBN">恢复定案参数</button>
+        </div>
+        <div id="calcForm" data-page-node-id="OKCqGYEVzisNqi7sYTenuM"></div>
+      </div>
+      <div class="calc-out" data-page-node-id="DvCwFGTfRCuKFpGlf2FYvQ">
+        <div class="calc-out-head" data-page-node-id="yMeiITDWhz0jWMaCziSRbr">
+          <h3 data-page-node-id="tHKyls2QwLtN9pfPL674Ug">验算结果</h3>
+          <button type="button" class="btn edit-only" id="btnCalcSave" data-page-node-id="6mdX50PtmSFfe5M4ZMgKnK">写入计算记录表</button>
+        </div>
+        <div id="calcOut" data-page-node-id="BibqfAodaBV3PiiGTGsdLT"><div class="calc-empty" data-page-node-id="Ot50NqrvhGRdcupPD5EmoU">点左侧「开始验算」生成结果。</div></div>
+      </div>
+    </div>
+  </section>
+
+<div class="mask" id="mask" data-page-node-id="CJ3JFBxxRU4aH7bdFo3s9Q"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" data-page-node-id="PjK7b0t2gAPvUBUsBfcDRK">
+  <div class="drawer-head" data-page-node-id="ggOvDLUmDSNGwIqrICUoLl">
+    <h3 id="drawerTitle" data-page-node-id="VeSB74jVPRuDAIZl7ouMGF">新增记录</h3>
+    <button type="button" class="icon-btn" id="drawerClose" aria-label="关闭" data-page-node-id="t5b2eN22OF4qFEi3fGhMIs">×</button>
   </div>
-  <form id="drawerForm" novalidate>
-    <div class="drawer-body" id="drawerFields"></div>
-    <div class="drawer-foot">
-      <button type="button" class="btn" id="cancelBtn">取消</button>
-      <button type="submit" class="btn primary" id="saveBtn">保存</button>
+  <form id="drawerForm" novalidate data-page-node-id="WVFOCbKl0GHMkSTGGEVxOS">
+    <div class="drawer-body" id="drawerFields" data-page-node-id="DHLDpssA1Wl1MoTEgZrDcZ"></div>
+    <div class="drawer-foot" data-page-node-id="Flkk3wkS22s9cCyJqJccQY">
+      <button type="button" class="btn" id="cancelBtn" data-page-node-id="1EZmVyJc2fEScqkXeGj8F3">取消</button>
+      <button type="submit" class="btn primary" id="saveBtn" data-page-node-id="7azZxDInZ1tjYoCFRaOJE6">保存</button>
     </div>
   </form>
 </aside>
 
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" data-page-node-id="apSNirlG4mYqwmEWrC6vuS"></div>
 
 <script>
 (function () {
@@ -649,6 +709,417 @@
     });
   }
 
+  /* ---------------- 验算卡片 ---------------- */
+
+  var CALC_GROUPS = [
+    { g: '墙身几何（任务书图 1-1、1-2）', items: [
+      { k: 'H', label: '墙高 H', unit: 'm', v: 5.7 },
+      { k: 'a', label: '墙顶以上填土高 a', unit: 'm', v: 1 },
+      { k: 'b', label: '墙顶宽 b', unit: 'm', v: 1.5 },
+      { k: 'd', label: '路肩宽 d', unit: 'm', v: 2.25 },
+      { k: 'ld', label: '墙趾宽 l_d', unit: 'm', v: 1 },
+      { k: 'hf', label: '基础高 h_f', unit: 'm', v: 1.05 },
+      { k: 'B1', label: '基底宽 B₁', unit: 'm', v: 2.23 },
+      { k: 'h3', label: '基底三角高（图 1-2）', unit: 'm', v: 0.8 },
+      { k: 'tgAb', label: '墙背仰斜坡度 |tgα|', unit: '—', v: 0.25 }
+    ]},
+    { g: '填料与荷载', items: [
+      { k: 'gam', label: '填料重度 γ', unit: 'kN/m³', v: 18 },
+      { k: 'phi', label: '内摩擦角 φ', unit: '°', v: 34 },
+      { k: 'delta', label: '墙背摩擦角 δ', unit: '°', v: 17 },
+      { k: 'C', label: '粘聚力 C', unit: 'kPa', v: 23 },
+      { k: 'ctgs', label: '填土边坡 ctgα', unit: '—', v: 0.25 },
+      { k: 'L0', label: '重车扩散长基数 L₀', unit: 'm', v: 13.0 },
+      { k: 'b0', label: '荷载横向分布宽 b₀', unit: 'm', v: 5.5 },
+      { k: 'SQ', label: 'ΣQ（图 3-2-27 逐轮统计）', unit: 'kN', v: 275 }
+    ]},
+    { g: '墙体材料与基底', items: [
+      { k: 'gamma0', label: '砌体重度 γ₀', unit: 'kN/m³', v: 23 },
+      { k: 'f', label: '基底摩擦系数 f', unit: '—', v: 0.35 },
+      { k: 'tga0', label: '基底坡度 tgα₀', unit: '—', v: 0.11 },
+      { k: 'sigA', label: '地基容许承载力 [σ]', unit: 'kPa', v: 400 }
+    ]}
+  ];
+
+  var lastCalc = null;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function fp(v, d) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    return v.toFixed(d);
+  }
+
+  function dms(deg, withSec) {
+    var s = deg < 0 ? '−' : '';
+    var x = Math.abs(deg);
+    var d = Math.floor(x);
+    var mf = (x - d) * 60;
+    var m = Math.floor(mf);
+    if (!withSec) {
+      var mm = Math.round(mf);
+      if (mm === 60) { d += 1; mm = 0; }
+      return s + d + '°' + pad2(mm) + '′';
+    }
+    var sec = Math.round((mf - m) * 60);
+    if (sec === 60) { sec = 0; m += 1; }
+    if (m === 60) { m = 0; d += 1; }
+    return s + d + '°' + pad2(m) + '′' + pad2(sec) + '″';
+  }
+
+  function buildCalcForm() {
+    var box = el('calcForm');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    CALC_GROUPS.forEach(function (grp) {
+      var fs = document.createElement('fieldset');
+      fs.className = 'calc-grp';
+      var lg = document.createElement('legend');
+      lg.textContent = grp.g;
+      fs.appendChild(lg);
+      grp.items.forEach(function (it) {
+        var row = document.createElement('div');
+        row.className = 'calc-row';
+        var lb = document.createElement('label');
+        lb.textContent = it.label;
+        lb.setAttribute('for', 'c_' + it.k);
+        var inp = document.createElement('input');
+        inp.type = 'number';
+        inp.step = 'any';
+        inp.id = 'c_' + it.k;
+        inp.value = String(it.v);
+        var un = document.createElement('span');
+        un.className = 'unit';
+        un.textContent = it.unit;
+        row.appendChild(lb);
+        row.appendChild(inp);
+        row.appendChild(un);
+        fs.appendChild(row);
+      });
+      box.appendChild(fs);
+    });
+  }
+
+  function readParams() {
+    var P = {};
+    var badName = '';
+    CALC_GROUPS.forEach(function (grp) {
+      grp.items.forEach(function (it) {
+        var node = el('c_' + it.k);
+        var raw = node ? String(node.value).trim() : '';
+        var n = Number(raw);
+        if (raw === '' || isNaN(n)) { if (!badName) badName = it.label; return; }
+        P[it.k] = n;
+      });
+    });
+    if (badName) { toast('「' + badName + '」不是有效数字', true); return null; }
+    return P;
+  }
+
+  function computeCalc(P) {
+    var rad = Math.PI / 180;
+    var alpha = -Math.atan(P.tgAb) / rad;
+    var psi = P.phi + alpha + P.delta;
+    var tgpsi = Math.tan(psi * rad);
+    var ctgphi = 1 / Math.tan(P.phi * rad);
+    var A5 = (P.a * P.b - P.H * (P.H + 2 * P.a) * (-P.tgAb)) / Math.pow(P.H + P.a, 2);
+    var tgth0 = -tgpsi + Math.sqrt((ctgphi + tgpsi) * (tgpsi + A5));
+    var th0 = Math.atan(tgth0) / rad;
+    var B0 = (P.H + P.a) * tgth0 + P.H * (-P.tgAb) - P.b;
+    var Lcalc = P.L0 + (P.H + 2 * P.a) * Math.tan(30 * rad);
+    var L = Math.min(Lcalc, 20);
+    var h0 = P.SQ / (P.gam * B0 * L);
+    var A0 = 0.5 * (P.a + P.H + 2 * h0) * (P.a + P.H);
+    var B0p = 0.5 * P.a * P.b + (P.b + P.d) * h0 - 0.5 * P.H * (P.H + 2 * P.a + 2 * h0) * (-P.tgAb);
+    var A = B0p / A0;
+    var tgth = -tgpsi + Math.sqrt((ctgphi + tgpsi) * (tgpsi + A));
+    var th = Math.atan(tgth) / rad;
+    var Lr = P.H * (tgth + tgpsi);
+    var Lallow = P.b + P.d + P.b0;
+    var H1 = P.H - P.hf;
+    var f0 = Math.tan(P.phi * rad);
+    var a0s = 2 * P.C / (P.gam * H1);
+    var csca = Math.sqrt(1 + P.ctgs * P.ctgs);
+    var Kmin = (2 * a0s + f0) * P.ctgs + 2 * Math.sqrt(a0s * (a0s + f0)) * csca;
+    var Ea = P.gam * (A0 * tgth - B0p) * Math.cos((th + P.phi) * rad) / Math.sin((th + psi) * rad);
+    var Ex = Ea * Math.cos((alpha + P.delta) * rad);
+    var Ey = Ea * Math.sin((alpha + P.delta) * rad);
+    var K1 = 1 + 2 * h0 / P.H;
+    var ZK = P.H / 3 + h0 / (3 * K1);
+    var Zy = P.b + ZK * P.tgAb + P.ld;
+    var G1 = P.b * H1 * P.gamma0;
+    var ZG1 = 0.5 * (H1 * P.tgAb + P.b) + P.ld;
+    var G2 = 0.5 * (P.ld + P.b) * P.hf * P.gamma0;
+    var ZG2 = (P.ld + P.b + P.B1) / 3;
+    var G3 = 0.5 * P.h3 * P.B1 * P.gamma0;
+    var ZG3 = P.B1 / 3;
+    var G = G1 + G2 + G3;
+    var SGZ = G1 * ZG1 + G2 * ZG2 + G3 * ZG3;
+    var a0r = Math.atan(P.tga0);
+    var a0d = a0r / rad;
+    var slide = (1.1 * G + Ey + Ex * P.tga0) * P.f + (1.1 * G + Ey) * P.tga0 - Ex;
+    var Kc = ((G * Math.cos(a0r) + Ea * Math.sin((alpha + P.delta + a0d) * rad)) * P.f) / (Ea * Math.cos((alpha + P.delta + a0d) * rad) - G * Math.sin(a0r));
+    var over = 0.8 * SGZ + (Ey * Zy - Ex * ZK);
+    var K0 = (SGZ + Ey * Zy) / (Ex * ZK);
+    var B = P.B1 / Math.cos(a0r);
+    var N = G + Ey;
+    var ZN = (SGZ + Ey * Zy - Ex * ZK) / N;
+    var e = B / 2 - ZN;
+    var eAbs = Math.abs(e);
+    var eLimit = B / 6;
+    var smax = N / B * (1 + 6 * eAbs / B);
+    var smin = N / B * (1 - 6 * eAbs / B);
+
+    var okAssump = Lr < Lallow;
+    var okSlope = Kmin >= 1.25;
+    var okSlide = slide > 0;
+    var okKc = Kc >= 1.3;
+    var okOver = over > 0;
+    var okK0 = K0 >= 1.5;
+    var okEcc = eAbs <= eLimit;
+    var okSigMax = smax <= P.sigA;
+    var okSigMin = smin >= 0;
+    var allOk = okAssump && okSlope && okSlide && okKc && okOver && okK0 && okEcc && okSigMax && okSigMin;
+
+    function mark(ok) { return ok ? 'ok' : 'bad'; }
+    function verdict(ok) { return ok ? '满足' : '不满足'; }
+
+    var sections = [
+      {
+        t: '① 荷载当量土柱高度 h₀', ref: '手册 p588 式(3-2-20)；图 3-2-27 逐轮统计 ΣQ',
+        rows: [
+          ['辅助角 ψ = φ + α + δ', dms(psi)],
+          ['tgψ / ctgφ', fp(tgpsi, 4) + ' / ' + fp(ctgphi, 4)],
+          ['A（表 3-2-1 第 5 类，不计荷载）', fp(A5, 4)],
+          ['tgθ₀ / θ₀', fp(tgth0, 4) + ' / ' + dms(th0)],
+          ['B₀ = (H+a)tgθ₀ + Htgα − b', fp(B0, 3) + ' m'],
+          ['L = L₀ + (H+2a)tg30°（≤20 m）', fp(L, 3) + ' m'],
+          ['ΣQ（输入值）', fp(P.SQ, 2) + ' kN'],
+          ['h₀ = ΣQ / (γ·B₀·L)', fp(h0, 3) + ' m']
+        ],
+        f: 'h₀ = ' + fp(P.SQ, 2) + ' / (' + fp(P.gam, 0) + ' × ' + fp(B0, 3) + ' × ' + fp(L, 3) + ') = ' + fp(h0, 3) + ' m'
+      },
+      {
+        t: '② 破裂角 θ', ref: '表 3-2-1 第 6 类（破裂面交于荷载内）',
+        rows: [
+          ['A₀ = ½(a + H + 2h₀)(a + H)', fp(A0, 3)],
+          ['B₀′ = ½ab + (b+d)h₀ − ½H(H+2a+2h₀)tgα', fp(B0p, 3)],
+          ['A = B₀′ / A₀', fp(A, 4)],
+          ['tgθ = −tgψ + √[(ctgφ + tgψ)(tgψ + A)]', fp(tgth, 4)],
+          ['θ', dms(th)]
+        ],
+        f: 'tgθ = −' + fp(tgpsi, 4) + ' + √[(' + fp(ctgphi, 4) + ' + ' + fp(tgpsi, 4) + ') × (' + fp(tgpsi, 4) + ' + ' + fp(A, 4) + ')] = ' + fp(tgth, 4) + '，θ = ' + dms(th)
+      },
+      {
+        t: '③ 破裂面位置验算', ref: '验算假设是否成立',
+        rows: [
+          ['L′ = H(tgθ + tgψ)', fp(Lr, 3) + ' m'],
+          ['限值 b + d + b₀', fp(Lallow, 2) + ' m'],
+          ['结论：L′ < b + d + b₀', verdict(okAssump) + '（' + mark(okAssump) + '）', mark(okAssump)]
+        ],
+        f: 'L′ = ' + fp(P.H, 1) + ' × (' + fp(tgth, 4) + ' + ' + fp(tgpsi, 4) + ') = ' + fp(Lr, 3) + ' m ' + (okAssump ? '<' : '≥') + ' ' + fp(Lallow, 2) + ' m'
+      },
+      {
+        t: '④ 路基边坡稳定性（解析法）', ref: '限值 Kmin ≥ 1.25',
+        rows: [
+          ['H₁ = H − h_f', fp(H1, 2) + ' m'],
+          ['a₀ = 2C / (γ·H₁)', fp(a0s, 3)],
+          ['f₀ = tgφ', fp(f0, 4)],
+          ['Kmin = (2a₀ + f₀)ctgα + 2√[a₀(a₀ + f₀)]·cscα', fp(Kmin, 3)],
+          ['结论：Kmin ≥ 1.25', verdict(okSlope) + '（' + mark(okSlope) + '）', mark(okSlope)]
+        ],
+        f: 'Kmin = (2×' + fp(a0s, 3) + ' + ' + fp(f0, 4) + ') × ' + fp(P.ctgs, 2) + ' + 2√[' + fp(a0s, 3) + '×(' + fp(a0s, 3) + ' + ' + fp(f0, 4) + ')] × ' + fp(csca, 3) + ' = ' + fp(Kmin, 3)
+      },
+      {
+        t: '⑤ 主动土压力与作用点', ref: 'p592 配套公式',
+        rows: [
+          ['Ea = γ(A₀tgθ − B₀′)·cos(θ+φ)/sin(θ+ψ)', fp(Ea, 2) + ' kN'],
+          ['E_K = Ea·cos(α+δ)', fp(Ex, 2) + ' kN'],
+          ['Ey = Ea·sin(α+δ)', fp(Ey, 2) + ' kN'],
+          ['K₁ = 1 + 2h₀/H', fp(K1, 4)],
+          ['Z_K = H/3 + h₀/(3K₁)', fp(ZK, 3) + ' m'],
+          ['Zy = b − Z_K·tgα + l_d', fp(Zy, 3) + ' m']
+        ],
+        f: 'Ea = ' + fp(P.gam, 0) + ' × (' + fp(A0, 3) + ' × ' + fp(tgth, 4) + ' − ' + fp(B0p, 3) + ') × cos(' + dms(th) + ' + ' + fp(P.phi, 0) + '°) / sin(' + dms(th) + ' + ' + dms(psi) + ') = ' + fp(Ea, 2) + ' kN'
+      },
+      {
+        t: '⑥ 墙体自重与力矩', ref: '按图 1-2 分三块，取 1 m 墙长',
+        rows: [
+          ['G₁（墙身平行四边形）', fp(G1, 3) + ' kN ｜ Z_G1 = ' + fp(ZG1, 3) + ' m'],
+          ['G₂（基础梯形）', fp(G2, 3) + ' kN ｜ Z_G2 = ' + fp(ZG2, 3) + ' m'],
+          ['G₃（基底三角形）', fp(G3, 3) + ' kN ｜ Z_G3 = ' + fp(ZG3, 3) + ' m'],
+          ['G = G₁ + G₂ + G₃', fp(G, 3) + ' kN'],
+          ['ΣGᵢZ_Gi', fp(SGZ, 3) + ' kN·m']
+        ]
+      },
+      {
+        t: '⑦ 抗滑稳定性', ref: '1.4.2 式；p592 式(3-3-2) 校核 Kc',
+        rows: [
+          ['[1.1G + (Ey + Ex·tgα₀)]μ + (1.1G + Ey)tgα₀ − Ex', fp(slide, 3) + ' kN', mark(okSlide)],
+          ['Kc = [(G·cosα₀ + Ea·sin(α+δ+α₀))·f] / [Ea·cos(α+δ+α₀) − G·sinα₀]', fp(Kc, 3), mark(okKc)],
+          ['结论：式值 > 0 且 Kc ≥ 1.3', verdict(okSlide && okKc) + '（' + mark(okSlide && okKc) + '）', mark(okSlide && okKc)]
+        ],
+        f: 'α₀ = ' + dms(a0d, true) + '，α+δ+α₀ = ' + dms(alpha + P.delta + a0d, true)
+      },
+      {
+        t: '⑧ 抗倾覆稳定性', ref: 'p593 图 3-4、式(3-3-7)：Ey 乘 Zy，Ex 乘 Z_K，不得对调',
+        rows: [
+          ['0.8·ΣGᵢZ_Gi + (Ey·Zy − Ex·Z_K)', fp(over, 3) + ' kN·m', mark(okOver)],
+          ['K₀ = (ΣGᵢZ_Gi + Ey·Zy) / (Ex·Z_K)', fp(K0, 3), mark(okK0)],
+          ['结论：式值 > 0 且 K₀ ≥ 1.5', verdict(okOver && okK0) + '（' + mark(okOver && okK0) + '）', mark(okOver && okK0)]
+        ],
+        f: '0.8 × ' + fp(SGZ, 3) + ' + (' + fp(Ey, 2) + ' × ' + fp(Zy, 3) + ' − ' + fp(Ex, 2) + ' × ' + fp(ZK, 3) + ') = ' + fp(over, 3)
+      },
+      {
+        t: '⑨ 基底合力偏心距与基底应力', ref: 'p594 式(3-3-9)',
+        rows: [
+          ['B = B₁ / cosα₀', fp(B, 3) + ' m'],
+          ['N = G + Ey', fp(N, 3) + ' kN'],
+          ['Z_N = (ΣGᵢZ_Gi + Ey·Zy − Ex·Z_K) / N', fp(ZN, 3) + ' m'],
+          ['e = B/2 − Z_N', fp(e, 3) + ' m', mark(okEcc)],
+          ['B/6', fp(eLimit, 3) + ' m'],
+          ['σmax = N/B·(1 + 6|e|/B)', fp(smax, 2) + ' kPa', mark(okSigMax)],
+          ['σmin = N/B·(1 − 6|e|/B)', fp(smin, 2) + ' kPa', mark(okSigMin)],
+          ['结论：|e| ≤ B/6，σmax ≤ [σ]，σmin ≥ 0', verdict(okEcc && okSigMax && okSigMin) + '（' + mark(okEcc && okSigMax && okSigMin) + '）', mark(okEcc && okSigMax && okSigMin)]
+        ]
+      }
+    ];
+
+    return {
+      P: P, sections: sections,
+      checks: [
+        { ok: okAssump, text: '破裂面假设 ' + fp(Lr, 2) + ' < ' + fp(Lallow, 2) + ' m' },
+        { ok: okSlope, text: '边坡稳定 Kmin=' + fp(Kmin, 3) },
+        { ok: okSlide, text: '抗滑式值=' + fp(slide, 2) + ' > 0' },
+        { ok: okKc, text: 'Kc=' + fp(Kc, 3) + ' ≥ 1.3' },
+        { ok: okOver, text: '抗倾覆式值=' + fp(over, 2) + ' > 0' },
+        { ok: okK0, text: 'K₀=' + fp(K0, 3) + ' ≥ 1.5' },
+        { ok: okEcc, text: '|e|=' + fp(eAbs, 3) + ' ≤ B/6=' + fp(eLimit, 3) },
+        { ok: okSigMax, text: 'σmax=' + fp(smax, 2) + ' ≤ ' + fp(P.sigA, 0) + ' kPa' },
+        { ok: okSigMin, text: 'σmin=' + fp(smin, 2) + ' ≥ 0' }
+      ],
+      allOk: allOk,
+      vals: { alpha: alpha, psi: psi, tgpsi: tgpsi, ctgphi: ctgphi, A5: A5, tgth0: tgth0, th0: th0, B0: B0, L: L, h0: h0, A0: A0, B0p: B0p, A: A, tgth: tgth, th: th, Lr: Lr, H1: H1, a0s: a0s, f0: f0, Kmin: Kmin, Ea: Ea, Ex: Ex, Ey: Ey, K1: K1, ZK: ZK, Zy: Zy, G1: G1, ZG1: ZG1, G2: G2, ZG2: ZG2, G3: G3, ZG3: ZG3, G: G, SGZ: SGZ, a0d: a0d, slide: slide, Kc: Kc, over: over, K0: K0, B: B, N: N, ZN: ZN, e: e, smax: smax, smin: smin, eLimit: eLimit }
+    };
+  }
+
+  function renderCalc(res) {
+    var out = el('calcOut');
+    if (!out) return;
+    while (out.firstChild) out.removeChild(out.firstChild);
+
+    var vd = document.createElement('div');
+    vd.className = 'verdict ' + (res.allOk ? 'ok' : 'bad');
+    vd.textContent = res.allOk ? '结论：全部验算项满足要求' : '结论：存在不满足项，见下方红色标注';
+    out.appendChild(vd);
+
+    var ul = document.createElement('ul');
+    ul.className = 'check-list';
+    res.checks.forEach(function (c) {
+      var li = document.createElement('li');
+      li.className = c.ok ? 'ok' : 'bad';
+      li.textContent = (c.ok ? '✓ ' : '✗ ') + c.text;
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+
+    res.sections.forEach(function (sec) {
+      var wrap = document.createElement('div');
+      wrap.className = 'calc-sec';
+      var h = document.createElement('h4');
+      h.textContent = sec.t;
+      if (sec.ref) {
+        var r = document.createElement('span');
+        r.className = 'ref';
+        r.textContent = sec.ref;
+        h.appendChild(r);
+      }
+      wrap.appendChild(h);
+      var tb = document.createElement('table');
+      var tbody = document.createElement('tbody');
+      sec.rows.forEach(function (row) {
+        var tr = document.createElement('tr');
+        var td1 = document.createElement('td');
+        td1.className = 'k';
+        td1.textContent = row[0];
+        var td2 = document.createElement('td');
+        td2.className = 'v' + (row[2] ? ' ' + row[2] : '');
+        td2.textContent = row[1];
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tbody.appendChild(tr);
+      });
+      tb.appendChild(tbody);
+      wrap.appendChild(tb);
+      if (sec.f) {
+        var p = document.createElement('p');
+        p.className = 'calc-formula';
+        p.textContent = sec.f;
+        wrap.appendChild(p);
+      }
+      out.appendChild(wrap);
+    });
+
+    var foot = document.createElement('p');
+    foot.className = 'calc-foot';
+    foot.textContent = '说明：中间量按全精度连算，与手算按步取整的末位可能相差 0.01～0.08（如 σmax 184.83 vs 184.91、抗倾覆 228.09 vs 228.12），判定结论不受影响。汇总假设用的是表 3-2-1 第 6 类；若 ③ 不成立，②⑤ 的公式不适用。墙身截面强度（计算书 1.6）未纳入本卡片。';
+    out.appendChild(foot);
+  }
+
+  function runCalc() {
+    var P = readParams();
+    if (!P) return;
+    lastCalc = computeCalc(P);
+    renderCalc(lastCalc);
+  }
+
+  function resetCalc() {
+    CALC_GROUPS.forEach(function (grp) {
+      grp.items.forEach(function (it) {
+        var node = el('c_' + it.k);
+        if (node) node.value = String(it.v);
+      });
+    });
+    runCalc();
+    toast('已恢复编号 12 定案参数并重算');
+  }
+
+  function saveCalcRecord() {
+    if (!lastCalc) { toast('请先点「开始验算」', true); return; }
+    if (!state.data) { toast('数据尚未加载', true); return; }
+    var v = lastCalc.vals;
+    var P = lastCalc.P;
+    var pj = (state.data.projects && state.data.projects[0]) || null;
+    var cd = (state.data.params && state.data.params[0]) || null;
+    var now = new Date();
+    var day = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+    var row = {
+      _id: 'cl-' + Date.now().toString(36),
+      记录名称: '验算卡片输出 · ' + day,
+      所属项目: pj ? pj['项目名称'] : '',
+      工况名称: cd ? cd['工况名称'] : '',
+      'θ': dms(v.th),
+      Ea: Math.round(v.Ea * 100) / 100,
+      Ex: Math.round(v.Ex * 100) / 100,
+      Ey: Math.round(v.Ey * 100) / 100,
+      Kc: Math.round(v.Kc * 1000) / 1000,
+      K0: Math.round(v.K0 * 1000) / 1000,
+      e: Math.round(v.e * 1000) / 1000,
+      'σmax': Math.round(v.smax * 100) / 100,
+      'σmin': Math.round(v.smin * 100) / 100,
+      结论: lastCalc.allOk ? '满足' : '不满足',
+      计算时间: day,
+      输入快照: 'H=' + P.H + 'm；γ=' + P.gam + 'kN/m³；φ=' + P.phi + '°；δ=' + P.delta + '°；C=' + P.C + 'kPa；墙背仰斜1:' + P.tgAb + '；b=' + P.b + 'm；a=' + P.a + 'm；d=' + P.d + 'm；l_d=' + P.ld + 'm；h_f=' + P.hf + 'm；B1=' + P.B1 + 'm；h3=' + P.h3 + 'm；γ0=' + P.gamma0 + 'kN/m³；f=' + P.f + '；tgα0=' + P.tga0 + '；[σ]=' + P.sigA + 'kPa；L0=' + P.L0 + 'm；b0=' + P.b0 + 'm；ΣQ=' + P.SQ + 'kN；ctgα=' + P.ctgs,
+      过程量: 'ψ=' + dms(v.psi) + '；A5=' + fp(v.A5, 4) + '；θ₀=' + dms(v.th0) + '；B₀=' + fp(v.B0, 3) + 'm；L=' + fp(v.L, 3) + 'm；h₀=' + fp(v.h0, 3) + 'm；A₀=' + fp(v.A0, 3) + '；B₀′=' + fp(v.B0p, 3) + '；A=' + fp(v.A, 4) + '；tgθ=' + fp(v.tgth, 4) + '；L′=' + fp(v.Lr, 3) + 'm；Kmin=' + fp(v.Kmin, 3) + '；K1=' + fp(v.K1, 4) + '；Z_K=' + fp(v.ZK, 3) + 'm；Zy=' + fp(v.Zy, 3) + 'm；G=' + fp(v.G, 3) + 'kN；ΣGZ=' + fp(v.SGZ, 3) + '；抗滑=' + fp(v.slide, 3) + '；抗倾覆=' + fp(v.over, 3)
+    };
+    state.data.calc.push(row);
+    if (persist()) {
+      renderOne('calc');
+      el('btnDiscard').disabled = false;
+      toast('已写入「计算记录」表（本地修改），导出 data.json 并发布后才对外生效');
+    }
+  }
+
   function bindUi() {
     var tabs = document.querySelectorAll('.tab');
     Array.prototype.forEach.call(tabs, function (t) {
@@ -673,6 +1144,10 @@
     el('cancelBtn').addEventListener('click', closeForm);
     el('mask').addEventListener('click', closeForm);
     el('drawerForm').addEventListener('submit', submitForm);
+    el('btnCalcRun').addEventListener('click', runCalc);
+    el('btnCalcReset').addEventListener('click', resetCalc);
+    el('btnCalcSave').addEventListener('click', saveCalcRecord);
+    buildCalcForm();
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && el('drawer').className.indexOf('open') !== -1) closeForm();
     });
