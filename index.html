@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路基验算参数库</title>
+<style>
+  :root {
+    --bg: #f3f5f7; --card: #ffffff; --ink: #16212b; --muted: #6a7a88; --line: #e2e8ee;
+    --accent: #0e6f6a; --accent-dark: #0a5a56; --accent-soft: #e6f2f1;
+    --warn-bg: #fff7e8; --warn-line: #ecd2a2; --warn-ink: #7a4a06; --danger: #b42318;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.6 "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .app { max-width: 1200px; margin: 0 auto; padding: 22px 20px 60px; }
+  header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .brand h1 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); letter-spacing: .5px; }
+  .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #cfe4e2; border-radius: 999px; padding: 5px 12px; font-size: 12px; white-space: nowrap; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .pill:hover { border-color: #b9cdcb; }
+  .pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pill[disabled] { opacity: .45; cursor: not-allowed; }
+  .pill.danger:hover { color: var(--danger); border-color: #e8b8b3; }
+  .pill input[type="file"] { display: none; }
+  .banner { display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; font-size: 13px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+  .banner.show { display: block; }
+  .banner.fail { background: #fdf0ef; border-color: #f0c2bd; color: var(--danger); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; position: relative; overflow: hidden; }
+  .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); opacity: .75; }
+  .stat .k { color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  .stat .v { font-size: 26px; font-weight: 700; line-height: 1.25; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 16px; font-size: 13px; cursor: pointer; }
+  .tab:hover { border-color: #b9cdcb; color: var(--accent-dark); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .panel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .panel.active { display: block; }
+  .toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .toolbar .hint { color: var(--muted); font-size: 12px; }
+  .search { flex: 1 1 220px; max-width: 340px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; outline: none; background: #fbfcfd; color: var(--ink); }
+  .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,111,106,.12); }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #b9cdcb; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .btn.ghost { border-color: transparent; color: var(--muted); padding: 4px 8px; font-size: 12px; }
+  .btn.ghost:hover { color: var(--accent-dark); background: var(--accent-soft); }
+  .btn.ghost.danger:hover { color: var(--danger); background: #fdeeee; }
+  .btn[disabled] { opacity: .6; cursor: not-allowed; }
+  body:not(.editing) .edit-only { display: none; }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 720px; }
+  thead th { text-align: left; font-weight: 600; font-size: 12px; color: #4b5a67; background: #f8fafb; border-bottom: 1px solid var(--line); padding: 9px 12px; white-space: nowrap; position: sticky; top: 0; }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid #eef2f5; font-size: 13px; vertical-align: top; white-space: nowrap; }
+  tbody tr:hover td { background: #fafcfc; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { font-variant-numeric: tabular-nums; }
+  td.clip { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td.actions { text-align: right; white-space: nowrap; }
+  td.state { color: var(--muted); font-size: 13px; white-space: normal; padding: 26px 14px; text-align: center; }
+  td.state.err { color: var(--danger); }
+  .mask { position: fixed; inset: 0; background: rgba(15, 25, 34, .38); opacity: 0; pointer-events: none; transition: opacity .18s ease; z-index: 40; }
+  .mask.show { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 460px; max-width: 100%; background: #fff; z-index: 50; display: flex; flex-direction: column; transform: translateX(102%); transition: transform .2s ease; box-shadow: -12px 0 32px rgba(15,25,34,.14); }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .drawer-head h3 { margin: 0; font-size: 15px; }
+  .icon-btn { border: none; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); padding: 2px 6px; border-radius: 6px; }
+  .icon-btn:hover { background: #f1f4f6; color: var(--ink); }
+  .drawer form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .drawer-body { padding: 14px 18px 18px; overflow-y: auto; flex: 1; }
+  .field { display: block; margin-bottom: 11px; }
+  .field span { display: block; font-size: 12px; color: #526270; margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; color: var(--ink); background: #fbfcfd; outline: none; }
+  .field textarea { resize: vertical; min-height: 64px; line-height: 1.55; }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,111,106,.12); background: #fff; }
+  .drawer-foot { display: flex; gap: 10px; justify-content: flex-end; padding: 12px 18px; border-top: 1px solid var(--line); background: #fbfcfd; }
+  .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(16px); background: #16212b; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 80; max-width: 86vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.bad { background: #9b1c12; }
+  footer.foot { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.9; }
+  footer.foot code { background: #eef2f5; padding: 1px 5px; border-radius: 4px; color: #3d4c59; }
+  @media (max-width: 640px) {
+    .app { padding: 14px 12px 48px; }
+    .stats { grid-template-columns: 1fr; }
+    .drawer { width: 100%; }
+    td.clip { max-width: 160px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>路基验算参数库</h1>
+      <p>参数 → 工况 → 计算记录 → 规范条文，四张表一条链，参数可溯源、结果可复算。</p>
+    </div>
+    <div class="tools">
+      <button type="button" class="pill" id="btnEdit">编辑模式：关</button>
+      <button type="button" class="pill" id="btnExport" title="导出完整数据文件">导出 data.json</button>
+      <label class="pill" id="lblImport">导入…<input type="file" id="fileImport" accept="application/json,.json"></label>
+      <button type="button" class="pill danger" id="btnDiscard">放弃本地修改</button>
+    </div>
+  </header>
+
+  <div class="badge" style="margin-bottom:12px">示例工程：编号 12 · 路基路面工程设计课程设计（静态数据版）</div>
+
+  <div class="banner" id="banner"></div>
+
+  <section class="stats" aria-label="数据概览">
+    <div class="stat"><div class="k">项目</div><div class="v"><span id="stat-projects">—</span><small>个</small></div></div>
+    <div class="stat"><div class="k">工况参数</div><div class="v"><span id="stat-params">—</span><small>组</small></div></div>
+    <div class="stat"><div class="k">计算记录</div><div class="v"><span id="stat-calc">—</span><small>条</small></div></div>
+    <div class="stat"><div class="k">规范条文</div><div class="v"><span id="stat-clauses">—</span><small>条</small></div></div>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="数据表切换">
+    <button type="button" class="tab active" data-tab="projects">项目</button>
+    <button type="button" class="tab" data-tab="params">工况参数</button>
+    <button type="button" class="tab" data-tab="calc">计算记录</button>
+    <button type="button" class="tab" data-tab="clauses">规范条文</button>
+  </nav>
+
+  <section class="panel active" data-panel="projects">
+    <div class="toolbar">
+      <input class="search" id="search-projects" type="search" placeholder="搜索项目名称、交通等级…" aria-label="搜索项目">
+      <span class="hint">一行一个工点，后面三张表都挂到项目名下</span>
+      <button type="button" class="btn primary edit-only" id="add-projects">+ 新增项目</button>
+    </div>
+    <div class="table-wrap"><table><thead id="head-projects"></thead><tbody id="tbody-projects"></tbody></table></div>
+  </section>
+
+  <section class="panel" data-panel="params">
+    <div class="toolbar">
+      <input class="search" id="search-params" type="search" placeholder="搜索工况名称、墙型、所属项目…" aria-label="搜索工况参数">
+      <span class="hint">几何、物理力学、荷载参数集中一行，计算记录引用它作为输入快照来源</span>
+      <button type="button" class="btn primary edit-only" id="add-params">+ 新增工况</button>
+    </div>
+    <div class="table-wrap"><table><thead id="head-params"></thead><tbody id="tbody-params"></tbody></table></div>
+  </section>
+
+  <section class="panel" data-panel="calc">
+    <div class="toolbar">
+      <input class="search" id="search-calc" type="search" placeholder="搜索记录名称、工况、结论…" aria-label="搜索计算记录">
+      <span class="hint">每条计算记录保存输入快照与过程量，改参数不会覆盖历史结论</span>
+      <button type="button" class="btn primary edit-only" id="add-calc">+ 新增计算记录</button>
+    </div>
+    <div class="table-wrap"><table><thead id="head-calc"></thead><tbody id="tbody-calc"></tbody></table></div>
+  </section>
+
+  <section class="panel" data-panel="clauses">
+    <div class="toolbar">
+      <input class="search" id="search-clauses" type="search" placeholder="搜索条文号、适用内容、要点…" aria-label="搜索规范条文">
+      <span class="hint">只记用到的条文：出处、用途、本工程取值口径</span>
+      <button type="button" class="btn primary edit-only" id="add-clauses">+ 新增条文</button>
+    </div>
+    <div class="table-wrap"><table><thead id="head-clauses"></thead><tbody id="tbody-clauses"></tbody></table></div>
+  </section>
+
+  <footer class="foot">
+    口径说明：h₀ 按《公路路基设计手册（第二版）》p588 式(3-2-20) 逐轮判别；抗倾覆按 p593 图 3-4 / 式(3-3-7)，Ey 乘水平力臂、Ex 乘竖直力臂，不得对调。<br>
+    数据更新：打开「编辑模式」改完 → 「导出 data.json」→ 用导出的文件覆盖仓库里的 <code>data.json</code> 并提交 → 刷新线上页面（约 1 分钟生效）。编辑只写入当前浏览器的本地缓存，不会自动上传。
+  </footer>
+</div>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">新增记录</h3>
+    <button type="button" class="icon-btn" id="drawerClose" aria-label="关闭">×</button>
+  </div>
+  <form id="drawerForm" novalidate>
+    <div class="drawer-body" id="drawerFields"></div>
+    <div class="drawer-foot">
+      <button type="button" class="btn" id="cancelBtn">取消</button>
+      <button type="submit" class="btn primary" id="saveBtn">保存</button>
+    </div>
+  </form>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'subgrade_param_lab_v1';
+
+  var SCHEMA = {
+    projects: {
+      label: '项目',
+      fields: [
+        { k: '项目名称', t: 'text' }, { k: '设计阶段', t: 'text' }, { k: '交通等级', t: 'text' },
+        { k: '累计轴载Ne', t: 'num' }, { k: '初期轴载N1', t: 'num' }, { k: '设计弯沉ld', t: 'num' },
+        { k: '土基回弹模量E0', t: 'num' }, { k: '备注', t: 'long' }
+      ],
+      cols: ['项目名称', '交通等级', '累计轴载Ne', '初期轴载N1', '设计弯沉ld', '土基回弹模量E0', '设计阶段', '备注'],
+      refs: {}
+    },
+    params: {
+      label: '工况参数',
+      fields: [
+        { k: '工况名称', t: 'text' }, { k: '所属项目', t: 'text' }, { k: '墙型', t: 'text' },
+        { k: '墙高H', t: 'num' }, { k: '填土重度γ', t: 'num' }, { k: '内摩擦角φ', t: 'num' },
+        { k: '墙背摩擦角δ', t: 'num' }, { k: '粘聚力C', t: 'num' }, { k: '墙背坡率', t: 'text' },
+        { k: '墙顶宽b', t: 'num' }, { k: 'H1（截面）', t: 'num' }, { k: 'B1（截面）', t: 'num' },
+        { k: 'a', t: 'num' }, { k: 'd', t: 'num' }, { k: '基底坡率', t: 'text' },
+        { k: '分段长度', t: 'num' }, { k: '砌体重度', t: 'num' }, { k: '荷载等级', t: 'text' },
+        { k: 'ψ角', t: 'text' }
+      ],
+      cols: ['工况名称', '所属项目', '墙型', '墙高H', '填土重度γ', '内摩擦角φ', '墙背摩擦角δ', '粘聚力C', '墙背坡率', '墙顶宽b', 'H1（截面）', 'B1（截面）', 'a', 'd', '基底坡率', '分段长度', '砌体重度', '荷载等级', 'ψ角'],
+      refs: { '所属项目': { from: 'projects', field: '项目名称' } }
+    },
+    calc: {
+      label: '计算记录',
+      fields: [
+        { k: '记录名称', t: 'text' }, { k: '所属项目', t: 'text' }, { k: '工况名称', t: 'text' },
+        { k: 'θ', t: 'text' }, { k: 'Ea', t: 'num' }, { k: 'Ex', t: 'num' }, { k: 'Ey', t: 'num' },
+        { k: 'Kc', t: 'num' }, { k: 'K0', t: 'num' }, { k: 'e', t: 'num' },
+        { k: 'σmax', t: 'num' }, { k: 'σmin', t: 'num' }, { k: '结论', t: 'text' },
+        { k: '计算时间', t: 'text' }, { k: '输入快照', t: 'long' }, { k: '过程量', t: 'long' }
+      ],
+      cols: ['记录名称', '结论', 'θ', 'Ea', 'Ex', 'Ey', 'Kc', 'K0', 'e', 'σmax', 'σmin', '工况名称', '所属项目', '计算时间', '输入快照', '过程量'],
+      refs: {
+        '所属项目': { from: 'projects', field: '项目名称' },
+        '工况名称': { from: 'params', field: '工况名称' }
+      }
+    },
+    clauses: {
+      label: '规范条文',
+      fields: [
+        { k: '条文号', t: 'text' }, { k: '规范名称', t: 'text' }, { k: '位置', t: 'text' },
+        { k: '适用内容', t: 'text' }, { k: '要点', t: 'long' }, { k: '备注', t: 'long' }
+      ],
+      cols: ['条文号', '规范名称', '位置', '适用内容', '要点', '备注'],
+      refs: {}
+    }
+  };
+
+  var ORDER = ['projects', 'params', 'calc', 'clauses'];
+  var CLIPS = ['输入快照', '过程量', '要点', '备注'];
+  var ID_PREFIX = { projects: 'pj', params: 'cd', calc: 'cl', clauses: 'ct' };
+
+  var state = {
+    published: null,
+    data: null,
+    dirty: false,
+    editing: false,
+    term: { projects: '', params: '', calc: '', clauses: '' },
+    loaded: false,
+    failed: ''
+  };
+
+  var currentKey = null;
+  var editId = null;
+  var fieldRefs = [];
+
+  function el(id) { return document.getElementById(id); }
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  function isDataset(d) {
+    if (!d || typeof d !== 'object') return false;
+    for (var i = 0; i < ORDER.length; i++) {
+      if (!Array.isArray(d[ORDER[i]])) return false;
+    }
+    return true;
+  }
+
+  function toast(msg, bad) {
+    var t = el('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show' + (bad ? ' bad' : '');
+    window.setTimeout(function () { t.className = 'toast'; }, 2800);
+  }
+
+  function setBanner(msg, fail) {
+    var b = el('banner');
+    if (!b) return;
+    if (!msg) { b.className = 'banner'; b.textContent = ''; return; }
+    b.textContent = msg;
+    b.className = 'banner show' + (fail ? ' fail' : '');
+  }
+
+  function refreshBanner() {
+    if (state.failed) { setBanner(state.failed, true); return; }
+    if (state.dirty) {
+      setBanner('有本地修改尚未发布：只保存在你当前这台设备的浏览器里。点右上角「导出 data.json」，用它覆盖仓库里的 data.json 并提交，线上才会更新。', false);
+    } else {
+      setBanner('', false);
+    }
+  }
+
+  function fmt(v) {
+    if (v === null || v === undefined || v === '') return '—';
+    if (typeof v === 'number') return String(Math.round(v * 1000) / 1000);
+    return String(v);
+  }
+
+  function fieldType(key, name) {
+    var fs = SCHEMA[key].fields;
+    for (var i = 0; i < fs.length; i++) if (fs[i].k === name) return fs[i].t;
+    return 'text';
+  }
+
+  function readOverlay() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      return isDataset(d) ? d : null;
+    } catch (e) { return null; }
+  }
+
+  function persist() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      state.dirty = true;
+      refreshBanner();
+      return true;
+    } catch (e) {
+      toast('写入本地缓存失败（浏览器禁用了存储），请直接导出文件备份', true);
+      return false;
+    }
+  }
+
+  function renderHead(key) {
+    var head = el('head-' + key);
+    if (!head) return;
+    while (head.firstChild) head.removeChild(head.firstChild);
+    var tr = document.createElement('tr');
+    SCHEMA[key].cols.forEach(function (c) {
+      var th = document.createElement('th');
+      th.textContent = c;
+      tr.appendChild(th);
+    });
+    var thA = document.createElement('th');
+    thA.textContent = '操作';
+    thA.className = 'edit-only';
+    thA.style.textAlign = 'right';
+    tr.appendChild(thA);
+    head.appendChild(tr);
+  }
+
+  function stateRow(key, cls, text) {
+    var tbody = el('tbody-' + key);
+    if (!tbody) return;
+    var tr = document.createElement('tr');
+    var td = document.createElement('td');
+    td.className = 'state' + (cls ? ' ' + cls : '');
+    td.colSpan = SCHEMA[key].cols.length + 1;
+    td.textContent = text;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  function renderOne(key) {
+    renderHead(key);
+    var tbody = el('tbody-' + key);
+    if (!tbody) return;
+    while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+
+    var stat = el('stat-' + key);
+    if (stat) stat.textContent = state.data ? String(state.data[key].length) : '—';
+
+    if (!state.loaded) { stateRow(key, '', '正在加载数据…'); return; }
+    if (state.failed) { stateRow(key, 'err', '数据加载失败：' + state.failed); return; }
+
+    var term = (state.term[key] || '').trim().toLowerCase();
+    var rows = state.data[key].filter(function (row) {
+      if (!term) return true;
+      return SCHEMA[key].cols.some(function (c) { return fmt(row[c]).toLowerCase().indexOf(term) !== -1; });
+    });
+
+    if (!rows.length) {
+      stateRow(key, '', term
+        ? '没有匹配「' + state.term[key] + '」的记录，换个关键词试试。'
+        : '暂无数据，打开「编辑模式」后点右上角新增' + SCHEMA[key].label + '。');
+      return;
+    }
+
+    rows.forEach(function (row) {
+      var tr = document.createElement('tr');
+      SCHEMA[key].cols.forEach(function (c) {
+        var td = document.createElement('td');
+        var val = row[c];
+        var text = fmt(val);
+        if (typeof val === 'number') td.className = 'num';
+        if (CLIPS.indexOf(c) !== -1) {
+          td.className = (td.className ? td.className + ' ' : '') + 'clip';
+          td.title = text;
+        }
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      var tda = document.createElement('td');
+      tda.className = 'actions edit-only';
+      var bEdit = document.createElement('button');
+      bEdit.type = 'button';
+      bEdit.className = 'btn ghost';
+      bEdit.textContent = '编辑';
+      bEdit.addEventListener('click', function () { openForm(key, row); });
+      var bDel = document.createElement('button');
+      bDel.type = 'button';
+      bDel.className = 'btn ghost danger';
+      bDel.textContent = '删除';
+      bDel.addEventListener('click', function () { removeRow(key, row); });
+      tda.appendChild(bEdit);
+      tda.appendChild(bDel);
+      tr.appendChild(tda);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAll() {
+    ORDER.forEach(renderOne);
+    refreshBanner();
+    el('btnDiscard').disabled = !state.dirty;
+  }
+
+  function loadPublished() {
+    state.failed = '';
+    var url = './data.json?t=' + Date.now();
+    fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!isDataset(d)) throw new Error('data.json 结构不完整（缺少 projects / params / calc / clauses 数组）');
+      state.published = d;
+      var overlay = readOverlay();
+      if (overlay) { state.data = overlay; state.dirty = true; }
+      else { state.data = clone(d); state.dirty = false; }
+      state.loaded = true;
+      renderAll();
+    }).catch(function (err) {
+      console.error('[load]', err);
+      state.failed = '未能加载 data.json（' + (err && err.message ? err.message : '未知错误') + '）。如果你是在本地双击打开的 HTML 文件，请改用本地服务器或直接访问线上链接。';
+      state.loaded = true;
+      state.data = { projects: [], params: [], calc: [], clauses: [] };
+      renderAll();
+    });
+  }
+
+  function buildFields(key) {
+    var box = el('drawerFields');
+    while (box.firstChild) box.removeChild(box.firstChild);
+    fieldRefs = [];
+
+    SCHEMA[key].fields.forEach(function (f) {
+      var wrap = document.createElement('label');
+      wrap.className = 'field';
+      var lab = document.createElement('span');
+      lab.textContent = f.k;
+      wrap.appendChild(lab);
+
+      var control;
+      if (f.t === 'long') { control = document.createElement('textarea'); control.rows = 3; }
+      else {
+        control = document.createElement('input');
+        control.type = (f.t === 'num') ? 'number' : 'text';
+        if (f.t === 'num') control.step = 'any';
+      }
+      control.id = 'fld_' + fieldRefs.length;
+      control.name = 'fld_' + fieldRefs.length;
+      control.setAttribute('autocomplete', 'off');
+
+      var ref = SCHEMA[key].refs && SCHEMA[key].refs[f.k];
+      if (ref) {
+        var dl = document.createElement('datalist');
+        dl.id = 'dl_' + fieldRefs.length;
+        var seen = {};
+        (state.data[ref.from] || []).forEach(function (r) {
+          var v = r[ref.field];
+          if (v === null || v === undefined || v === '') return;
+          var s = String(v);
+          if (seen[s]) return;
+          seen[s] = true;
+          var o = document.createElement('option');
+          o.value = s;
+          dl.appendChild(o);
+        });
+        control.setAttribute('list', dl.id);
+        wrap.appendChild(dl);
+      }
+
+      wrap.appendChild(control);
+      box.appendChild(wrap);
+      fieldRefs.push({ name: f.k, type: f.t, el: control });
+    });
+  }
+
+  function openForm(key, row) {
+    currentKey = key;
+    editId = row && row._id ? row._id : null;
+    buildFields(key);
+    if (row) {
+      fieldRefs.forEach(function (f) {
+        if (row[f.name] !== undefined && row[f.name] !== null) f.el.value = String(row[f.name]);
+      });
+    }
+    el('drawerTitle').textContent = (row ? '编辑' : '新增') + SCHEMA[key].label;
+    el('saveBtn').textContent = '保存';
+    el('saveBtn').disabled = false;
+    el('drawer').className = 'drawer open';
+    el('drawer').setAttribute('aria-hidden', 'false');
+    el('mask').className = 'mask show';
+  }
+
+  function closeForm() {
+    el('drawer').className = 'drawer';
+    el('drawer').setAttribute('aria-hidden', 'true');
+    el('mask').className = 'mask';
+    currentKey = null;
+    editId = null;
+    fieldRefs = [];
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+    if (!currentKey || !fieldRefs.length) return;
+
+    var props = {};
+    var bad = [];
+    fieldRefs.forEach(function (f) {
+      var raw = String(f.el.value === undefined || f.el.value === null ? '' : f.el.value).trim();
+      if (raw === '') return;
+      if (f.type === 'num') {
+        var n = Number(raw);
+        if (isNaN(n)) { bad.push(f.name); return; }
+        props[f.name] = n;
+      } else {
+        props[f.name] = raw;
+      }
+    });
+    if (bad.length) { toast('这些字段不是有效数字：' + bad.join('、'), true); return; }
+
+    var first = fieldRefs[0];
+    if (!props[first.name]) { toast('请填写「' + first.name + '」', true); first.el.focus(); return; }
+
+    var key = currentKey;
+    if (editId) {
+      var rows = state.data[key];
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i]._id === editId) {
+          var next = { _id: rows[i]._id };
+          SCHEMA[key].fields.forEach(function (f) {
+            if (props[f.name] !== undefined) next[f.name] = props[f.name];
+          });
+          rows[i] = next;
+          break;
+        }
+      }
+    } else {
+      var row = { _id: ID_PREFIX[key] + '-' + Date.now().toString(36) };
+      SCHEMA[key].fields.forEach(function (f) { if (props[f.name] !== undefined) row[f.name] = props[f.name]; });
+      state.data[key].push(row);
+    }
+
+    if (persist()) toast((editId ? '已修改' : '已新增') + '「' + props[first.name] + '」，记得导出 data.json 后发布');
+    renderOne(key);
+    el('btnDiscard').disabled = false;
+    closeForm();
+  }
+
+  function removeRow(key, row) {
+    if (!row || !row._id) return;
+    var name = fmt(row[SCHEMA[key].cols[0]]);
+    if (!window.confirm('确认删除「' + name + '」？删除后可在导出前用「放弃本地修改」恢复。')) return;
+    state.data[key] = state.data[key].filter(function (r) { return r._id !== row._id; });
+    if (persist()) toast('已删除「' + name + '」');
+    renderOne(key);
+    el('btnDiscard').disabled = false;
+  }
+
+  function exportData() {
+    if (!state.data) return;
+    var text = JSON.stringify(state.data, null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('已导出 data.json：用它覆盖仓库里的 data.json 并提交即上线');
+  }
+
+  function onImportFile(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(String(reader.result));
+        if (!isDataset(d)) throw new Error('结构不完整：需要 projects / params / calc / clauses 四个数组');
+        state.data = d;
+        if (persist()) {
+          toast('已导入到本地编辑区，导出并发布后才对外生效');
+          renderAll();
+        }
+      } catch (err) {
+        toast('导入失败：' + (err && err.message ? err.message : '不是合法 JSON'), true);
+      }
+    };
+    reader.onerror = function () { toast('读取文件失败', true); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function toggleEdit() {
+    state.editing = !state.editing;
+    if (state.editing) document.body.classList.add('editing');
+    else document.body.classList.remove('editing');
+    var b = el('btnEdit');
+    b.textContent = '编辑模式：' + (state.editing ? '开' : '关');
+    b.className = 'pill' + (state.editing ? ' on' : '');
+    ORDER.forEach(renderOne);
+    if (state.editing && !state.dirty) {
+      toast('编辑仅保存在本机浏览器：改完请导出 data.json 再发布');
+    }
+  }
+
+  function discard() {
+    if (!state.dirty) { toast('当前没有本地修改'); return; }
+    if (!window.confirm('放弃所有本地修改，恢复为已发布的 data.json？')) return;
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    state.data = clone(state.published);
+    state.dirty = false;
+    renderAll();
+    toast('已恢复为已发布版本');
+  }
+
+  function switchTab(key) {
+    var tabs = document.querySelectorAll('.tab');
+    Array.prototype.forEach.call(tabs, function (t) {
+      t.className = 'tab' + (t.getAttribute('data-tab') === key ? ' active' : '');
+    });
+    var panels = document.querySelectorAll('.panel');
+    Array.prototype.forEach.call(panels, function (p) {
+      p.className = 'panel' + (p.getAttribute('data-panel') === key ? ' active' : '');
+    });
+  }
+
+  function bindUi() {
+    var tabs = document.querySelectorAll('.tab');
+    Array.prototype.forEach.call(tabs, function (t) {
+      t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
+    });
+    ORDER.forEach(function (key) {
+      var addBtn = el('add-' + key);
+      if (addBtn) addBtn.addEventListener('click', function () { openForm(key, null); });
+      var search = el('search-' + key);
+      if (search) {
+        search.addEventListener('input', function () {
+          state.term[key] = search.value;
+          if (state.loaded && state.data && !state.failed) renderOne(key);
+        });
+      }
+    });
+    el('btnEdit').addEventListener('click', toggleEdit);
+    el('btnExport').addEventListener('click', exportData);
+    el('btnDiscard').addEventListener('click', discard);
+    el('fileImport').addEventListener('change', onImportFile);
+    el('drawerClose').addEventListener('click', closeForm);
+    el('cancelBtn').addEventListener('click', closeForm);
+    el('mask').addEventListener('click', closeForm);
+    el('drawerForm').addEventListener('submit', submitForm);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && el('drawer').className.indexOf('open') !== -1) closeForm();
+    });
+  }
+
+  bindUi();
+  el('btnDiscard').disabled = true;
+  loadPublished();
+})();
+</script>
+</body>
+</html>
